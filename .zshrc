@@ -70,22 +70,33 @@ clean-copied-json() {
     pbcopy <<< $res
 }
 
+# Prompt color codes differ: zsh uses %F{..}, bash needs raw ANSI wrapped in \001..\002
+if [ -n "$ZSH_VERSION" ]; then
+    _red='%F{red}'; _cyan='%F{cyan}'; _reset='%f'
+else
+    _red=$'\001\e[31m\002'; _cyan=$'\001\e[36m\002'; _reset=$'\001\e[0m\002'
+fi
+
 parse_git_branch() {
     b=$(git branch --show-current 2> /dev/null) || return
 
     l='['
     if [[ $b = 'master' || $b = 'main' ]]; then
-        l+='%F{red}'
+        l+=$_red
     else
-        l+='%F{cyan}'
+        l+=$_cyan
     fi
 
-    l+=$b'%f] '
-    echo $l
+    l+=$b$_reset'] '
+    echo "$l"
 }
 
-setopt prompt_subst
-PROMPT=$'$(parse_git_branch)$(whoami)@ %~ %# '
+if [ -n "$ZSH_VERSION" ]; then
+    setopt prompt_subst
+    PROMPT=$'$(parse_git_branch)$(whoami)@ %~ %# '
+else
+    PS1='$(parse_git_branch)\u@ \w \$ '
+fi
 
 #precmd_functions+=(prompt)
 

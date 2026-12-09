@@ -1,19 +1,24 @@
+# Items marked `mac: true` only make sense on macOS (VS Code's ~/Library path, Hammerspoon)
 - name: Ensure files exist
   ansible.builtin.file:
     path: "{{ item.dest | dirname }}"
     state: directory
     mode: '0755'
+  when: not (item.mac | default(false)) or ansible_facts['os_family'] == 'Darwin'
   loop:
     - src: "~/dotfiles/keybindings.json"
       dest: "~/Library/Application Support/Code/User/keybindings.json"
+      mac: true
     - src: "~/dotfiles/settings.json"
       dest: "~/Library/Application Support/Code/User/settings.json"
+      mac: true
     - src: "~/dotfiles/init.lua"
       dest: "~/.hammerspoon/init.lua"
+      mac: true
     - src: "~/dotfiles/.gitconfig"
       dest: "~/.gitconfig"
     - src: "~/dotfiles/.zshrc" # will just append a source call to existing .zshrc
-      dest: "~/.zshrc"  
+      dest: "~/.zshrc"
     - src: "~/dotfiles/.vimrc"
       dest: "~/.vimrc"
     - dest: "~/dotfiles/.gitignore"
@@ -23,21 +28,27 @@
     dest: "{{ item.dest }}"
     state: link
     force: true
+  when: not (item.mac | default(false)) or ansible_facts['os_family'] == 'Darwin'
   loop:
     - src: "~/dotfiles/keybindings.json"
       dest: "~/Library/Application Support/Code/User/keybindings.json"
+      mac: true
     - src: "~/dotfiles/settings.json"
       dest: "~/Library/Application Support/Code/User/settings.json"
+      mac: true
     - src: "~/dotfiles/init.lua"
       dest: "~/.hammerspoon/init.lua"
+      mac: true
     - src: "~/dotfiles/.vimrc"
       dest: "~/.vimrc"
-- name: Append source call to existing .zshrc
+# Pi OS logs in with bash by default, so on Linux also source from ~/.bashrc
+- name: Append source call to existing shell rc files
   ansible.builtin.lineinfile:
-    path: "~/.zshrc"
+    path: "{{ item }}"
     line: "source ~/dotfiles/.zshrc"
     create: yes
     insertafter: EOF
+  loop: "{{ ['~/.zshrc'] + (['~/.bashrc'] if ansible_facts['os_family'] != 'Darwin' else []) }}"
 - name: Set global .gitignore
   ansible.builtin.git_config:
     scope: global

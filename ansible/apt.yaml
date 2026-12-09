@@ -1,0 +1,11 @@
+# Raspberry Pi OS / Debian. Pi OS ships vim-tiny, which can't load the
+# colorscheme or syntax settings in .vimrc, so install full vim.
+- name: Install apt packages
+  ansible.builtin.apt:
+    name:
+      - vim
+      - lsof
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+  become: true

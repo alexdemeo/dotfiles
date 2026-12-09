@@ -7,12 +7,21 @@
         apply:
           tags: install, brew
       tags: brew
+      when: ansible_facts['os_family'] == 'Darwin'
     - name: macos defaults
       ansible.builtin.include_tasks:
         file: ./defaults.yaml
         apply:
           tags: install, defaults
       tags: defaults
+      when: ansible_facts['os_family'] == 'Darwin'
+    - name: apt
+      ansible.builtin.include_tasks:
+        file: ./apt.yaml
+        apply:
+          tags: install, apt
+      tags: apt
+      when: ansible_facts['os_family'] == 'Debian'
     - name: config links
       ansible.builtin.include_tasks:
         file: ./links.yaml
