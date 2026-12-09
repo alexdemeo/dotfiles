@@ -27,16 +27,19 @@ Assumption is that dotfiles is stores at "~/dotfiles"
 
 Skips brew, macOS defaults, VS Code and Hammerspoon. Installs vim + lsof with apt and sources `.zshrc` from both `~/.zshrc` and `~/.bashrc` (works in either shell).
 
-1. Clone and install ansible
+1. Clone the repo on the Pi
 
     ```bash
     git clone <this repo> ~/dotfiles
-    sudo apt install -y ansible
     ```
 
-2. Run ansible (`-K` prompts for the sudo password; just hit Enter if sudo is passwordless)
+2. From the Mac, run the playbook against the Pi over SSH (nothing to install on the Pi; the trailing comma matters)
 
-    ```bash
-    cd ~/dotfiles/ansible
-    ansible-playbook main.yaml -K
+    ```zsh
+    cd "$HOME/dotfiles/ansible"
+    ansible-playbook main.yaml -i pi1.local, -u pi
     ```
+
+    Add `-K` if sudo on the Pi asks for a password. Several Pis at once: `-i pi1.local,pi2.local,`.
+
+    Or, to run it on the Pi itself: `sudo apt install -y ansible`, then `ansible-playbook main.yaml -K` from `~/dotfiles/ansible`.

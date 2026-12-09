@@ -1,5 +1,6 @@
 - name: Dev setup
-  hosts: localhost
+  # inventory.ini only has localhost; pass `-i pi1.local,` to target a Pi instead
+  hosts: all
   tasks:
     - name: brew
       ansible.builtin.include_tasks:
